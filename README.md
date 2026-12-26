@@ -19,7 +19,7 @@ Build with `--pull` and rebuild regularly so Docker can fetch updated PHP and De
 docker build --pull -t ayanozturk/php-generic:latest .
 ```
 
-On 2026-10-21, PHP 8.5.12 was released to fix two critical remote-code-execution vulnerabilities (CVE-2026-109618 and CVE-2026-109619). The official `php:8.5-apache` tag has since been republished; as of 2026-12-15, its image metadata identifies PHP 8.5.13. The Dockerfile follows this floating PHP 8.5 tag, so builds with `--pull` receive the updated base image. Rebuild and redeploy to pick up upstream fixes, and verify the PHP version in the built image before deployment.
+On 2026-10-21, PHP 8.5.12 was released to fix two critical remote-code-execution vulnerabilities (CVE-2026-109618 and CVE-2026-109619). On 2026-12-26, the official `php:8.5-apache` image metadata for Linux amd64 reported PHP 8.5.14. The Dockerfile follows this floating PHP 8.5 tag, so builds with `--pull` receive the updated base image. Rebuild and redeploy to pick up upstream fixes, and verify the PHP version in the built image before deployment.
 
 ## Build
 
