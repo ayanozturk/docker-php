@@ -1,0 +1,39 @@
+name: PHP image verification
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  verify-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the image without publishing
+        run: docker build --pull --tag php-generic:ci .
+      - name: Verify PHP, Apache and Composer
+        shell: bash
+        run: |
+          docker run --rm --entrypoint php php-generic:ci -v
+          docker run --rm --entrypoint php php-generic:ci -r 'foreach (["bcmath","gd","gmp","intl","Zend OPcache","pdo_mysql","sockets","zip","xdebug"] as $extension) { if (!extension_loaded($extension)) { fwrite(STDERR, "Missing extension: $extension\n"); exit(1); } } if (!in_array(strtolower((string) ini_get("display_errors")), ["", "0", "off", "false"], true)) { fwrite(STDERR, "PHP error display must be disabled\n"); exit(1); }'
+          docker run --rm --entrypoint composer php-generic:ci --version
+          docker run --rm --entrypoint apache2ctl php-generic:ci -t
+      - name: Smoke test the Apache PHP entrypoint
+        shell: bash
+        run: |
+          fixture=$(mktemp -d)
+          trap 'docker rm -f php-smoke >/dev/null 2>&1 || true; rm -rf "$fixture"' EXIT
+          chmod 755 "$fixture"
+          printf '<?php echo "php-smoke";' > "$fixture/index.php"
+          chmod 644 "$fixture/index.php"
+          docker run -d --name php-smoke --publish 127.0.0.1::80 --mount "type=bind,src=$fixture,dst=/var/www/html/public,readonly" php-generic:ci
+          port=$(docker port php-smoke 80/tcp | cut -d: -f2)
+          actual=$(curl --fail --silent --show-error --retry 12 --retry-connrefused --retry-delay 2 "http://127.0.0.1:$port/index.php")
+          test "$actual" = "php-smoke"

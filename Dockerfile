@@ -1,5 +1,7 @@
 FROM php:8.5-apache
 
+# PHP 8.5 builds OPcache into the binary; do not compile a shared extension.
+
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
     curl \
@@ -13,7 +15,7 @@ RUN apt-get update \
     unzip \
     vim-tiny \
  && docker-php-ext-configure gd --with-freetype --with-jpeg \
- && docker-php-ext-install bcmath gd gmp intl opcache pdo_mysql sockets zip \
+ && docker-php-ext-install bcmath gd gmp intl pdo_mysql sockets zip \
  && pecl install xdebug \
  && docker-php-ext-enable xdebug \
  && apt-get clean \
