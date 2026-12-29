@@ -1,4 +1,4 @@
-FROM php:8.5-apache
+FROM php:8.6-apache
 
 # PHP 8.5 builds OPcache into the binary; do not compile a shared extension.
 
